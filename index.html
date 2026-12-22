@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Order Coca-Cola</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -374,10 +374,13 @@ const q=$("rq").value.trim().toLowerCase();
 const L=S.orders.filter(o=>!q||String(o.nama).toLowerCase().includes(q)).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
 if(!L.length){$("rh").innerHTML='<div class="empty">'+(S.orders.length?"Tidak ada order dengan nama itu.":"Belum ada riwayat order.")+'</div>';return}
 let d="";
-$("rh").innerHTML='<div class="note" style="margin:0 0 6px">'+L.length+' order · '+rp(L.reduce((a,o)=>a+grand(o),0))+'</div>'+L.map(o=>{const h=o.date!==d?'<div class="grp">'+fmtD(o.date)+'</div>':"";d=o.date;return h+'<div class="card" data-id="'+o.id+'"><div class="hd"><div><b>'+esc(o.nama)+'</b><small>'+o.items.reduce((s,x)=>s+x.q,0)+' karton</small></div><div style="text-align:right"><b>'+rp(grand(o))+'</b><br><span class="tag">'+esc(o.status)+'</span></div></div><div style="margin:10px 0 0">'+o.items.map(x=>'<div class="ln"><span>'+esc(x.n)+' × '+x.q+'</span><span>'+rp(x.q*x.p)+'</span></div>').join("")+'<div class="ln"><span>Ongkir</span><span>'+rp(o.ongkir)+'</span></div></div><div class="acts"><button class="btn sm">Cetak nota</button></div></div>'}).join("");
+$("rh").innerHTML='<div class="note" style="margin:0 0 6px">'+L.length+' order · '+rp(L.reduce((a,o)=>a+grand(o),0))+'</div>'+L.map(o=>{const h=o.date!==d?'<div class="grp">'+fmtD(o.date)+'</div>':"";d=o.date;return h+'<div class="card" data-id="'+o.id+'"><div class="hd"><div><b>'+esc(o.nama)+'</b><small>'+o.items.reduce((s,x)=>s+x.q,0)+' karton</small></div><div style="text-align:right"><b>'+rp(grand(o))+'</b><br><span class="tag">'+esc(o.status)+'</span></div></div><div style="margin:10px 0 0">'+o.items.map(x=>'<div class="ln"><span>'+esc(x.n)+' × '+x.q+'</span><span>'+rp(x.q*x.p)+'</span></div>').join("")+'<div class="ln"><span>Ongkir</span><span>'+rp(o.ongkir)+'</span></div></div><div class="acts"><button class="btn sm" data-pr>Cetak nota</button><button class="btn sm ghost" data-hr>Hapus</button></div></div>'}).join("");
 }
 $("rq").addEventListener("input",drawRiw);
-$("rh").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const o=S.orders.find(x=>x.id==b.closest(".card").dataset.id);if(o)printNota(o)});
+$("rh").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const o=S.orders.find(x=>x.id==b.closest(".card").dataset.id);if(!o)return;
+if(!b.hasAttribute("data-hr")){printNota(o);return}
+if(!b.classList.contains("warn")){b.classList.add("warn");b.textContent="Hapus permanen?";setTimeout(()=>{b.classList.remove("warn");b.textContent="Hapus"},3000);return}
+S.orders=S.orders.filter(x=>x!==o);save();drawRiw()});
 drawItems();
 
   // PWA: cache aplikasi agar dapat dibuka kembali saat offline.
