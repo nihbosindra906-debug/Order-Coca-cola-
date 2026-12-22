@@ -77,6 +77,11 @@ td.n,th.n{text-align:right;white-space:nowrap}
 #pv .acts .btn{flex:1}
 .st-c{text-align:center}.st-b{font-weight:700}.st-h{border-top:1px dashed #000;margin:6px 0}
 .st-r{display:flex;justify-content:space-between;gap:8px}
+.st-r span:last-child{white-space:nowrap;text-align:right}
+.st-t{font-size:18px;font-weight:700}
+.st-d{border-top:3px double #000;margin:6px 0}
+.st-i{margin-bottom:4px}
+.st-g{font-size:16px;font-weight:700}
 @media print{
 html,body{background:#fff!important}
 body>*:not(#struk){display:none!important}
@@ -225,18 +230,26 @@ $("status").value="Baru";drawItems();
 m.className="msg";m.textContent="Order tersimpan. Lihat di tab Daftar.";
 });
 
+const noNota=o=>String(o.id).slice(-6);
+const karton=o=>o.items.reduce((a,x)=>a+x.q,0);
+const TOKO="TOKO UMI GROSIR",TOKOHP="085746560665";
+const num=n=>Number(n||0).toLocaleString("id-ID");
+const lunas=o=>o.status==="Baru"?"BELUM LUNAS":"LUNAS";
 function nota(o){
-return "Order Coca-Cola\n"+fmtD(o.date)+"\n"+o.nama+(o.alamat?"\n"+o.alamat:"")+(o.hp?"\n"+o.hp:"")+"\n\n"+
-o.items.map(x=>x.n+"\n  "+x.q+" karton x "+rp(x.p)+" = "+rp(x.q*x.p)).join("\n")+
-"\n\nBarang: "+rp(tot(o))+"\nOngkir: "+rp(o.ongkir)+"\nTotal bayar: "+rp(grand(o));
+const g="────────────────";
+return "*"+TOKO+"*\nHP "+TOKOHP+"\n"+g+"\nNo. "+noNota(o)+" | "+fmtD(o.date)+"\nKepada: "+o.nama+(o.alamat?"\n"+o.alamat:"")+(o.hp?"\n"+o.hp:"")+"\n"+g+"\n"+
+o.items.map(x=>x.n+"\n    "+x.q+" x "+num(x.p)+" = "+num(x.q*x.p)).join("\n")+
+"\n"+g+"\nOngkir: "+num(o.ongkir)+"\n*TOTAL: "+rp(grand(o))+"*\n\n"+lunas(o)+"\nTerima kasih atas pesanan Anda";
 }
 function printNota(o){
-const r=(a,b)=>'<div class="st-r"><span>'+a+'</span><span>'+b+'</span></div>';
-$("struk").innerHTML='<div class="st-c st-b" style="font-size:15px">ORDER COCA-COLA</div><div class="st-c">'+fmtD(o.date)+'</div><div class="st-h"></div>'+
-'<div class="st-b">'+esc(o.nama)+'</div>'+(o.alamat?'<div>'+esc(o.alamat)+'</div>':"")+(o.hp?'<div>'+esc(o.hp)+'</div>':"")+'<div class="st-h"></div>'+
-o.items.map(x=>'<div>'+esc(x.n)+'</div>'+r(x.q+' karton x '+rp(x.p),rp(x.q*x.p))).join("")+
-'<div class="st-h"></div>'+r("Barang",rp(tot(o)))+r("Ongkir",rp(o.ongkir))+'<div class="st-b" style="font-size:14px">'+r("TOTAL BAYAR",rp(grand(o)))+'</div>'+
-'<div class="st-h"></div><div class="st-c">Status: '+esc(o.status)+'</div><div class="st-c">Terima kasih</div>';
+const r=(a,b,c)=>'<div class="st-r'+(c||"")+'"><span>'+a+'</span><span>'+b+'</span></div>',h='<div class="st-h"></div>';
+$("struk").innerHTML='<div class="st-c st-t">'+TOKO+'</div><div class="st-c">HP '+TOKOHP+'</div><div class="st-d"></div>'+
+r("No. "+noNota(o),fmtD(o.date))+
+'<div>Kepada: <b>'+esc(o.nama)+'</b></div>'+(o.alamat?'<div>'+esc(o.alamat)+'</div>':"")+(o.hp?'<div>'+esc(o.hp)+'</div>':"")+h+
+o.items.map(x=>'<div class="st-i"><div class="st-b">'+esc(x.n)+'</div>'+r("&nbsp;&nbsp;"+x.q+' x '+num(x.p),num(x.q*x.p))+'</div>').join("")+h+
+r("Ongkir",num(o.ongkir))+
+'<div class="st-d"></div>'+r("TOTAL",rp(grand(o))," st-g")+'<div class="st-d"></div>'+
+'<div class="st-c st-b">'+lunas(o)+'</div><div class="st-c">Terima kasih atas pesanan</div>';
 cur=o;$("pvb").innerHTML=$("struk").innerHTML;$("pvm").textContent="";$("pv").hidden=false;
 return true;
 }
@@ -249,10 +262,10 @@ return new Promise((ok,no)=>{try{const a=document.createElement("textarea");a.va
 function drawList(){
 const f=$("fs").value,L=S.orders.filter(o=>!f||o.status===f);
 if(!L.length){$("orders").innerHTML='<div class="empty">'+(S.orders.length?"Tidak ada order dengan status ini.":"Belum ada order. Buat yang pertama di tab Order baru.")+'</div>';return}
-$("orders").innerHTML=L.map(o=>'<div class="card" data-id="'+o.id+'"><div class="hd"><div><b>'+esc(o.nama)+'</b><small>'+fmtD(o.date)+(o.hp?" · "+esc(o.hp):"")+'</small>'+(o.alamat?'<small>'+esc(o.alamat)+'</small>':"")+'</div><span class="tag">'+esc(o.status)+'</span></div><div style="margin:10px 0 6px">'+
+$("orders").innerHTML=L.map(o=>'<div class="card" data-id="'+o.id+'"><div class="hd"><div><b>'+esc(o.nama)+'</b><small>'+fmtD(o.date)+(o.hp?" · "+esc(o.hp):"")+'</small>'+(o.alamat?'<small>'+esc(o.alamat)+'</small>':"")+'</div><span class="tag">'+esc(o.status)+'</span></div><div class="its" style="margin:10px 0 6px">'+
 o.items.map(x=>'<div class="ln"><span>'+esc(x.n)+' × '+x.q+'</span><span>'+rp(x.q*x.p)+'</span></div>').join("")+
 '<div class="ln"><span>Ongkir</span><span>'+rp(o.ongkir)+'</span></div></div><div class="sum big"><span>Total</span><span>'+rp(grand(o))+'</span></div>'+
-'<div class="acts"><select data-s aria-label="Ubah status">'+ST.map(s=>'<option'+(s===o.status?" selected":"")+'>'+s+'</option>').join("")+'</select><button class="btn sm" data-pr>Cetak nota</button><button class="btn sm ghost" data-c>Salin nota</button><button class="btn sm ghost" data-d>Hapus</button></div></div>').join("");
+'<div class="acts"><select data-s aria-label="Ubah status">'+ST.map(s=>'<option'+(s===o.status?" selected":"")+'>'+s+'</option>').join("")+'</select><button class="btn sm" data-pr>Cetak nota</button><button class="btn sm ghost" data-e>Edit nama</button><button class="btn sm ghost" data-eh>Edit harga</button><button class="btn sm ghost" data-c>Salin nota</button><button class="btn sm ghost" data-d>Hapus</button></div></div>').join("");
 }
 $("fs").addEventListener("change",drawList);
 $("orders").addEventListener("change",e=>{
@@ -260,9 +273,27 @@ if(!e.target.matches("[data-s]"))return;
 const o=S.orders.find(x=>x.id==e.target.closest(".card").dataset.id);
 if(o){o.status=e.target.value;save();drawList()}
 });
+$("orders").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-nm]"))e.target.closest(".card").querySelector("[data-e]").click()});
 $("orders").addEventListener("click",e=>{
 const b=e.target.closest("button");if(!b)return;
 const o=S.orders.find(x=>x.id==b.closest(".card").dataset.id);if(!o)return;
+if(b.hasAttribute("data-e")){
+const el=b.closest(".card").querySelector(".hd b");
+if(!el.querySelector("input")){el.innerHTML='<input data-nm aria-label="Nama pelanggan" autocomplete="off">';el.firstChild.value=o.nama;b.textContent="Simpan nama";el.firstChild.focus()}
+else{const v=el.firstChild.value.trim();if(!v){el.firstChild.focus();return}o.nama=v;save();drawList()}
+}
+if(b.hasAttribute("data-eh")){
+const box=b.closest(".card").querySelector(".its");
+if(!box.querySelector("input")){
+const f=(l,a,v)=>'<label class="ln" style="align-items:center;color:var(--tx);margin:0 0 6px"><span>'+l+'</span><input class="pi" type="number" inputmode="numeric" min="0" '+a+' value="'+v+'"></label>';
+box.innerHTML='<p class="note" style="margin:0 0 8px">Isi harga per karton.</p>'+o.items.map((x,i)=>f(esc(x.n)+' × '+x.q,'data-ei="'+i+'"',x.p)).join("")+f("Ongkir","data-eo",o.ongkir||0);
+b.textContent="Simpan harga";
+}else{
+box.querySelectorAll("[data-ei]").forEach(n=>{if(n.value!=="")o.items[n.dataset.ei].p=Math.max(0,Number(n.value)||0)});
+o.ongkir=Math.max(0,Number(box.querySelector("[data-eo]").value)||0);
+save();drawList();
+}
+}
 if(b.hasAttribute("data-pr")){if(!printNota(o)){b.textContent="Gagal mencetak";setTimeout(()=>{b.textContent="Cetak nota"},1800)}}
 if(b.hasAttribute("data-c")){copyText(nota(o)).then(()=>{b.textContent="Tersalin"},()=>{b.textContent="Gagal menyalin"});setTimeout(()=>{b.textContent="Salin nota"},1800)}
 if(b.hasAttribute("data-d")){
@@ -317,10 +348,10 @@ function thermal(o,w){
 const ln=(a,b)=>{a=String(a);b=String(b);const g=w-a.length-b.length;return g>=1?a+" ".repeat(g)+b:a+"\n"+" ".repeat(Math.max(0,w-b.length))+b};
 const ctr=s=>" ".repeat(Math.max(0,Math.floor((w-s.length)/2)))+s;
 const wr=s=>{const L=[];let c="";String(s).split(/\s+/).forEach(x=>{if(c&&(c+" "+x).length>w){L.push(c);c=x}else c=c?c+" "+x:x});if(c)L.push(c);return L.join("\n")};
-const sep="-".repeat(w),r=[ctr("ORDER COCA-COLA"),ctr(fmtD(o.date)),sep,wr(o.nama)];
+const sep="-".repeat(w),dbl="=".repeat(w),r=[ctr(TOKO),ctr("HP "+TOKOHP),dbl,ln("No. "+noNota(o),fmtD(o.date)),wr("Kepada: "+o.nama)];
 if(o.alamat)r.push(wr(o.alamat));if(o.hp)r.push(o.hp);r.push(sep);
-o.items.forEach(x=>{r.push(wr(x.n));r.push(ln(x.q+" x "+rp(x.p),rp(x.q*x.p)))});
-r.push(sep,ln("Barang",rp(tot(o))),ln("Ongkir",rp(o.ongkir)),ln("TOTAL",rp(grand(o))),sep,ctr("Status: "+o.status),ctr("Terima kasih"));
+o.items.forEach(x=>{r.push(wr(x.n));r.push(ln("  "+x.q+" x "+num(x.p),num(x.q*x.p)))});
+r.push(sep,ln("Ongkir",num(o.ongkir)),dbl,ln("TOTAL",rp(grand(o))),dbl,ctr(lunas(o)),ctr("Terima kasih atas pesanan"));
 return r.join("\n")+"\n\n\n\n";
 }
 $("pvp").addEventListener("click",()=>{if(!cur)return;const m=$("pvm");m.className="msg";
@@ -328,7 +359,7 @@ const url="rawbt:base64,"+btoa(unescape(encodeURIComponent(thermal(cur,Number($(
 try{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e){}
 m.textContent="Membuka RawBT. Kalau tidak terbuka, buka halaman ini langsung di Chrome dan pastikan RawBT sudah terpasang."});
 $("pvs").addEventListener("click",()=>{if(!cur)return;const m=$("pvm");m.className="msg";
-if(navigator.share){navigator.share({title:"Nota Coca-Cola",text:nota(cur)}).catch(()=>{})}
+if(navigator.share){navigator.share({title:"Nota Toko Umi Grosir",text:nota(cur)}).catch(()=>{})}
 else copyText(nota(cur)).then(()=>{m.textContent="Nota tersalin."},()=>{m.className="msg err";m.textContent="Gagal menyalin."})});
 $("pvc").addEventListener("click",()=>{if(!cur)return;const m=$("pvm");copyText(nota(cur)).then(()=>{m.className="msg";m.textContent="Nota tersalin."},()=>{m.className="msg err";m.textContent="Gagal menyalin."})});
 $("pvx").addEventListener("click",()=>{$("pv").hidden=true});
